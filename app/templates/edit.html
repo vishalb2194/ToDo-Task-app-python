@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Edit Task · TaskFlow{% endblock %}
+{% block content %}
+<section class="panel edit-panel"><p class="eyebrow">TASK DETAILS</p><h1>Edit task<span>.</span></h1>
+<form method="post" class="task-form">
+<label>Title<input name="title" maxlength="120" value="{{ task['title'] }}" required></label>
+<label>Description<textarea name="description" maxlength="1000" rows="4">{{ task['description'] }}</textarea></label>
+<div class="form-row"><label>Priority<select name="priority">{% for p in ['Low','Medium','High'] %}<option {{ 'selected' if task['priority']==p else '' }}>{{ p }}</option>{% endfor %}</select></label>
+<label>Due date<input type="date" name="due_date" value="{{ task['due_date'] or '' }}"></label></div>
+<div class="actions"><button class="primary" type="submit">Save changes</button><a class="secondary button-link" href="{{ url_for('tasks.index') }}">Cancel</a></div>
+</form></section>{% endblock %}

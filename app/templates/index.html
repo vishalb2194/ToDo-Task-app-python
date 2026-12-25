@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My Tasks · TaskFlow{% endblock %}
+{% block content %}
+<section class="hero"><div><p class="eyebrow">PERSONAL WORKSPACE</p><h1>My tasks<span>.</span></h1><p class="muted">Plan clearly. Focus on what matters. Get things done.</p></div>
+<div class="stats"><div><strong>{{ counts['total'] }}</strong><small>Total</small></div><div><strong>{{ counts['pending'] }}</strong><small>Pending</small></div><div><strong>{{ counts['completed'] }}</strong><small>Completed</small></div></div></section>
+<section class="panel composer"><h2>Add a task</h2>
+<form method="post" action="{{ url_for('tasks.create_task') }}" class="task-form">
+<label class="sr-only" for="title">Task title</label><input id="title" name="title" maxlength="120" placeholder="What needs to get done?" required>
+<label class="sr-only" for="description">Description</label><input id="description" name="description" maxlength="1000" placeholder="Add a short description (optional)">
+<div class="form-row"><label>Priority<select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></label>
+<label>Due date<input type="date" name="due_date"></label><button class="primary" type="submit">+ Add task</button></div></form></section>
+<section class="list-heading"><div><h2>Your list</h2><p class="muted">{{ tasks|length }} task(s) shown</p></div>
+<nav class="filters" aria-label="Filter tasks">
+<a class="{{ 'active' if status == 'all' else '' }}" href="{{ url_for('tasks.index',status='all',q=search) }}">All</a>
+<a class="{{ 'active' if status == 'pending' else '' }}" href="{{ url_for('tasks.index',status='pending',q=search) }}">Pending</a>
+<a class="{{ 'active' if status == 'completed' else '' }}" href="{{ url_for('tasks.index',status='completed',q=search) }}">Completed</a></nav></section>
+<form class="search" method="get"><input type="hidden" name="status" value="{{ status }}"><label class="sr-only" for="search-query">Search tasks</label><input id="search-query" name="q" value="{{ search }}" placeholder="Search tasks..."><button type="submit" class="secondary">Search</button>
+{% if search %}<a class="clear" href="{{ url_for('tasks.index',status=status) }}">Clear</a>{% endif %}</form>
+<section class="task-list">{% for task in tasks %}
+<article class="task-card {{ 'is-complete' if task['completed'] else '' }}">
+<form method="post" action="{{ url_for('tasks.toggle_task',task_id=task['id']) }}"><button class="check" type="submit" aria-label="{{ 'Mark as pending' if task['completed'] else 'Mark as completed' }}">{{ '✓' if task['completed'] else '' }}</button></form>
+<div class="task-content"><h3>{{ task['title'] }}</h3>{% if task['description'] %}<p>{{ task['description'] }}</p>{% endif %}
+<div class="meta"><span class="priority {{ task['priority']|lower }}">{{ task['priority'] }} priority</span>{% if task['due_date'] %}<span>Due {{ task['due_date'] }}</span>{% endif %}</div></div>
+<div class="task-actions"><a href="{{ url_for('tasks.edit_task',task_id=task['id']) }}">Edit</a>
+<form method="post" action="{{ url_for('tasks.delete_task',task_id=task['id']) }}" onsubmit="return confirm('Delete this task?')"><button class="link danger" type="submit">Delete</button></form></div></article>
+{% else %}<div class="empty"><div class="empty-icon">✓</div><h3>No tasks found</h3><p class="muted">Add a task above or change your filters.</p></div>{% endfor %}</section>
+{% endblock %}
