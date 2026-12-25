@@ -42,11 +42,6 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Run the application
-```bash
-python run.py
-```
-Open http://127.0.0.1:5000. The SQLite database is created automatically in the `instance/` directory.
 
 ## Run tests
 ```bash
